@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel для трансформации JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <link href="css/style.css" rel="stylesheet">
+  <title>Лаборатория</title>
+</head>
+<body class="page">
+    <p><pre>
+      Запускаем таймер
+Профессор видит результаты смешивания реактивов сразу после их выбора. Всё слишком просто и скучно. Усложним работу нашей «Лаборатории». Результат 
+будем показывать по клику на кнопку Результат, плюс показывать его (этот результат) будем строго ограниченное время, а после выводить на его месте знак вопроса.
+
+Для изменения состояния компонентов через указанное время, а не в результате действий пользователя, 
+нам понадобиться таймер. Чтобы лучше понимать, когда и как его задействовать детально опишем новый процесс работы «Лаборатории».
+
+В начале на кнопке с результатом химической реакции отображается знак вопроса ?. Выбираем первый и 
+второй реактив. Дальше нажимаем на кнопку результата. Нам отображается результат химической реакции. После этого сразу же 
+запускается таймер, который задерживает отображение результата на некоторое время (пусть это будет три секунды). По истечении этого 
+времени результат снова скрывается. Во время того, как результат химической реакции отображается, кнопка заблокирована и нельзя её нажать.
+
+В React компоненты представлены в виде функций, которые вызывает библиотека и возвращают дерево 
+элементов. Если установить таймер внутри тела функции-компонента, то новый таймер может быть 
+запущен в любой момент и это может привести к неожиданным побочным эффектам. Внутри функции-компонента
+ мы также определяем функции-обработчики событий, которые вызываются не при обновлении интерфейса, а в ответ на действия пользователя. 
+ Если мы ходим использовать таймеры, то безопасно это делать в таких функциях-обработчиках. Например, так:
+
+const handleShowResult = () => {
+  setShowResult(false);
+  // Переключаем состояние через пять секунд
+  setTimeout(() => {
+    setShowResult(true);
+  }, 5000);
+};
+...
+&lt;button className={`button button-result button-${result}`} onClick={handleShowResult} 
+type="button" /&gt;
+В этом коде по нажатию на кнопку меняется состояние showResult. А через пять секунд таймер снова
+ меняет это состояние.
+
+Разберём, как можно, опираясь на состояние, заблокировать кнопку. Тут всё просто. Достаточно в 
+значении атрибута disabled указать значение состояния showResult. Если оно равно true, кнопка заблокируется, если равно false — будет доступна для нажатия.
+
+&lt;button className={`button button-result button-${result}`} onClick={handleShowResult} 
+type="button" disabled={showResult} /&gt;
+Осталось выяснить как менять на кнопке знак вопроса на изображение. Для этого используем технику 
+«короткого вычисления».
+
+&lt;button
+  className={`button button-result button-${showResult && result}`}
+  onClick={handleShowResult}
+  disabled={showResult}
+  type="button"
+&gt;
+  {showResult ? '' : '?'}
+&lt;/button&gt;
+В названии класса кнопки напишем логическое выражение showResult && result. Если значение showResult
+ равно true, то выражение вернёт значение result. Если же значение showResult равно false, то 
+ выражение вернёт false, независимо от значения result.
+
+Такое поведение называется «коротким вычислением». Оператор «И» (&&) останавливает дальнейшее 
+вычисление выражения, если первое значение «ложное». Иногда говорят: «Оператор И спотыкается на лжи, а оператор ИЛИ спотыкается на правде».
+
+Новое состояние компонента showResult мы уже добавили. Ваша задача на этом шаге — добавить таймер,
+ который будет блокировать кнопку с результатом на три секунды.
+    </pre></p>
+    <p>Покажите результат химической реакции по клику и заблокируйте кнопку.
+</p>
+    <p>Скройте результат через три секунды (3000 миллисекунд).</p>
+    <p><img class="im" src="9.png" alt=""></p>
+  <div id="root"></div>
+  <script type="text/babel">
+    // <!--
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App reagents={['air', 'earth', 'water']}/>);
+
+    function App({reagents}) {
+      const [firstCounter, setFirstCounter] = React.useState(0);
+      const [secondCounter, setSecondCounter] = React.useState(0);
+      // Новое состояние - демонстрация результата
+      const [showResult, setShowResult] = React.useState(false);
+
+      const handleShowResult = () => {
+        // Покажите результат и заблокируйте кнопку
+        setShowResult(true);
+        // Скройте результат через три секунды
+        setTimeout(() => setShowResult(false), 3000);
+      };
+
+      const handleFirstClick = () => {
+        const nextIndex = (firstCounter + 1) % reagents.length;
+        setFirstCounter(nextIndex);
+      };
+
+      const handleSecondClick = () => {
+        const nextIndex = (secondCounter + 1) % reagents.length;
+        setSecondCounter(nextIndex);
+      };
+
+      const getReagent = (index) => reagents[index];
+
+      const compare = ({leftChoice, rightChoice, choices}) => {
+        if (leftChoice === choices.length - 1 && rightChoice === 0) {
+          return choices[leftChoice];
+        }
+        if (rightChoice === choices.length - 1 && leftChoice === 0) {
+          return choices[rightChoice];
+        }
+
+        if (leftChoice === rightChoice) {
+          return choices[rightChoice];
+        }
+        if (rightChoice > leftChoice) {
+          return choices[leftChoice];
+        } else {
+          return choices[rightChoice];
+        }
+      };
+
+      const result = compare({
+        leftChoice: firstCounter,
+        rightChoice: secondCounter,
+        choices: reagents,
+      });
+
+      return (
+        <Game>
+          <button onClick={handleFirstClick} className={`button button-first button-${getReagent(firstCounter)}`} type="button"/>
+          <button onClick={handleSecondClick} className={`button button-second button-${getReagent(secondCounter)}`} type="button"/>
+          <button
+            className={`button button-result button-${showResult && result}`}
+            onClick={handleShowResult}
+            disabled={showResult}
+            type="button"
+          >
+            {showResult ? '' : '?'}
+          </button>
+        </Game>
+      )
+    }
+
+    function Game({children}) {
+      return (
+        <section className="game">
+          <header className="game-header">
+            <h1 className="game-title">Лаборатория</h1>
+            <p className="game-description">химические опыты</p>
+          </header>
+          <img className="logo" src="img/atom.svg" width="78" height="78" alt="Атом"/>
+          {children}
+          <img className="professor" src="img/professor.svg" width="200" height="200" alt="Профессор"/>
+        </section>
+      )
+    }
+    // -->
+  </script>
+
+
+
+</body>
+</html>

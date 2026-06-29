@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel для трансформации JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <link href="css/style.css" rel="stylesheet">
+  <title>Лаборатория</title>
+</head>
+<body class="page">
+    <p><pre>
+      Выводим химическую формулу. Часть 2
+Переходим к описанию крайних случаев. Когда мы сравниваем элементы списка по порядку, то для определения их отношения достаточно просто сравнить значения индексов. Но когда дело доходит до сравнения крайних элементов — первого и последнего, уже так просто эту задачу не решить.
+
+Если сравнивать первый элемент списка с последним, то старший индекс при сравнении должен давать большее значение. Первый элемент «меньше» второго, но больше последнего. Необходимо учесть его в формулировке правила сравнения.
+
+Первый элемент в списке мы можем определить по его нулевому индексу. Чтобы определить последний элемент, необходимо знать длину списка. Индекс последнего элемента равен reagents.length - 1. Для объединения условий используем логический оператор &&. В итоге получим следующее условие:
+
+if (leftChoice === 0 && rightChoice === reagents.length - 1) {
+  return 'less';
+}
+Для сравнения последнего элемента с первым действует тоже самое правило, только результат будет противоположный.
+
+if (leftChoice === reagents.length - 1 && rightChoice === 0) {
+  return 'great';
+}
+Ваша задача — перед общим правилом добавить логику сравнения краевых случаев.
+    </pre></p>
+    <p>Добавьте в функцию compare правило, которое вернёт значение less при сравнении первого и последнего элементов.
+</p>
+    <p>Добавьте в функцию compare правило, которое вернёт значение great при сравнении последнего и первого элементов.</p>
+    <p><img src="7.png" alt=""></p>
+    <p><img src="7_.png" alt=""></p>
+  <div id="root"></div>
+  <script type="text/babel">
+    // <!--
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App reagents={['air', 'earth', 'water']}/>);
+
+    function App({reagents}) {
+      const [firstCounter, setFirstCounter] = React.useState(0);
+      const [secondCounter, setSecondCounter] = React.useState(0);
+
+      const handleFirstClick = () => {
+        const nextIndex = (firstCounter + 1) % reagents.length;
+        setFirstCounter(nextIndex);
+      };
+
+      const handleSecondClick = () => {
+        const nextIndex = (secondCounter + 1) % reagents.length;
+        setSecondCounter(nextIndex);
+      };
+
+      const getReagent = (index) => reagents[index];
+
+      const compare = ({leftChoice, rightChoice}) => {
+        // Добавьте правило сравнения для краевых случаев
+        if (rightChoice === reagents.length - 1 && leftChoice === 0) {
+          return 'less';
+        }
+        if (leftChoice === reagents.length - 1 && rightChoice === 0) {
+          return 'great';
+        }
+
+        if (leftChoice === rightChoice) {
+          return 'equals';
+        }
+        if (rightChoice > leftChoice) {
+          return 'great';
+        } else {
+          return 'less';
+        }
+      };
+
+      // Результат сравнения
+      const result = compare({
+        leftChoice: firstCounter,
+        rightChoice: secondCounter,
+      });
+
+      return (
+        <Game>
+          <button onClick={handleFirstClick} className={`button button-first button-${getReagent(firstCounter)}`} type="button"/>
+          <button onClick={handleSecondClick} className={`button button-second button-${getReagent(secondCounter)}`} type="button"/>
+          <button className={`button button-result button-${result}`} type="button"/>
+        </Game>
+      )
+    }
+
+    function Game({children}) {
+      return (
+        <section className="game">
+          <header className="game-header">
+            <h1 className="game-title">Лаборатория</h1>
+            <p className="game-description">химические опыты</p>
+          </header>
+          <img className="logo" src="img/atom.svg" width="78" height="78" alt="Атом"/>
+          {children}
+          <img className="professor" src="img/professor.svg" width="200" height="200" alt="Профессор"/>
+        </section>
+      )
+    }
+    // -->
+  </script>
+
+
+
+</body>
+</html>

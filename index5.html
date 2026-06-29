@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel для трансформации JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <link href="css/style.css" rel="stylesheet">
+  <title>Лаборатория</title>
+</head>
+<body class="page">
+    <p><pre>
+      Оптимизируем процессы
+В нашем коде в состоянии компонента для каждой кнопки-переключателя сейчас хранится два значения: номер и выбранный реактив из списка. Обработчик handleFirstClick вычисляет следующее значение индекса в массиве reagents с учётом количества доступных опций. Затем он обновляет оба значения в состоянии. А это первый признак того, что значения связаны и значит состояние можно упростить. Одно значение можно получить из другого, а в состоянии хранить минимум данных, без дублирования. Так мы переходим к понятию «минимизация состояния».
+
+Минимизация состояния — это принцип в разработке приложений, согласно которому следует хранить минимальное количество данных в состоянии приложения. То есть, следует хранить только те данные, которые действительно необходимы для работы приложения. Это помогает улучшить производительность, упростить отладку и понимание кода.
+
+Минимизация состояния избавляет разработчика от необходимости следить за порядком обновления, потому что в ответ на событие нужно изменить только одно значение.
+
+Есть два варианта оптимизировать наш код. Первый, убрать из состояния номер по порядку в переключателе:
+
+function App({reagents}) {
+  const [firstSelectedOption, setFirstSelectedOption] = React.useState('air');
+
+  const getFirstIndex = (option) => reagents.indexOf(option);
+
+  const handleFirstClick = () => {
+    const nextIndex = (currentFirstIndex + 1) % reagents.length;
+    setFirstSelectedOption(reagents[nextIndex]);
+  };
+
+  return (
+    ...
+    &lt;button onClick={handleFirstClick} className={`button button-first button-${firstSelectedOption}`} type="button"&gt;
+      {getFirstIndex(firstSelectedOption)}
+    &lt;/button&gt;
+    ...
+  );
+};
+В этом коде мы заменили хранение firstCounter в состоянии на вычисление значения currentFirstIndex из firstSelectedOption. При обновлении firstSelectedOption после вызова setFirstSelectedOption React вызывает функцию App с новым значением firstSelectedOption и currentFirstIndex обновится.
+
+Второй вариант минимизировать состояние — наоборот, оставить в состоянии только переключатель. Вместо хранения firstSelectedOption в состоянии мы вычисляем его значение:
+
+function App({reagents}) {
+  const [firstCounter, setFirstCounter] = React.useState(0);
+
+  const getReagent = (index) => reagents[index];
+
+  const handleFirstClick = () => {
+    const nextIndex = (firstCounter + 1) % reagents.length;
+    setFirstCounter(nextIndex);
+  };
+
+  return (
+    ...
+    &lt;button&gt; onClick={handleFirstClick} className={`button button-first button-${getReagent(firstCounter)}`} type="button"&gt;
+      {firstCounter}
+    &lt;/button&gt;
+    ...
+  );
+};
+В этом коде используется useState для декларативного описания состояния переключателя firstCounter. Название выбранного реактива теперь вычисляется в методе getReagent, который мы вызываем с текущем значением firstCounter.
+
+Мы минимизируем состояние, определяя выбранную опцию по значению переключателя или используя список доступных значений для вычисления текущего индекса. Это позволяет избежать хранения дополнительной информации и следить за изменением только тех свойств состояния, которые являются необходимыми.
+    </pre></p>
+    <p>Ваша задача на этом шаге — минимизировать состояние компонента, оставить минимально возможное количество данных.</p>
+    <p>Доработайте функции обработчики событий onClick для кнопок-переключателей так, чтобы значения порядкового номера реактива были меньше длины списка реактивов. Убедитесь, что функции работают правильно, кликните пять раз на первую кнопку.
+</p>
+    <p>... и семь раз на вторую.</p>
+  <div id="root"></div>
+  
+<script type="text/babel">
+    // <!--
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App reagents={['air', 'earth', 'water']}/>);
+
+    function App({reagents}) {
+      const [firstCounter, setFirstCounter] = React.useState(0);
+      const [secondCounter, setSecondCounter] = React.useState(0);
+
+      const firstSelectedOption = reagents[firstCounter];
+      const secondSelectedOption = reagents[secondCounter];
+
+      // Доработайте код так, чтобы минимизировать количество значений в состоянии компонента
+      const handleFirstClick = () => {
+        const nextIndex = (firstCounter + 1) % reagents.length;
+        setFirstCounter(nextIndex);
+        
+      };
+
+      const handleSecondClick = () => {
+        const nextIndex = (secondCounter + 1) % reagents.length;
+        setSecondCounter(nextIndex);
+        
+      };
+
+      return (
+        <Game>
+          <button onClick={handleFirstClick} className={`button button-first button-${firstSelectedOption}`} type="button">
+            {firstCounter}
+          </button>
+          <button onClick={handleSecondClick} className={`button button-second button-${secondSelectedOption}`} type="button">
+            {secondCounter}
+          </button>
+        </Game>
+      )
+    }
+
+    function Game({children}) {
+      return (
+        <section className="game">
+          <header className="game-header">
+            <h1 className="game-title">Лаборатория</h1>
+            <p className="game-description">химические опыты</p>
+          </header>
+          <img className="logo" src="img/atom.svg" width="78" height="78" alt="Атом"/>
+          {children}
+          <img className="professor" src="img/professor.svg" width="200" height="200" alt="Профессор"/>
+        </section>
+      )
+    }
+    // -->
+  </script>
+
+
+</body>
+</html>

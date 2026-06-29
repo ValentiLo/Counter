@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel для трансформации JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <link href="css/style.css" rel="stylesheet">
+  <title>Лаборатория</title>
+</head>
+<body class="page">
+    <p><pre>
+      Чиним переключатель реактивов
+В управлении состоянием в React-компонентах есть одна важная особенность, про которую нельзя забывать — асинхронное обновление.
+
+Вернёмся к нашему коду и немного поменяем его. Для кнопки-переключателя у нас есть два состояния firstCounter и firstSelectedOption. Функция обновления setFirstSelectedOption хочет сразу использовать текущее состояния firstCounter.
+
+function App({reagents}) {
+  const [firstCounter, setFirstCounter] = React.useState(0);
+  const [firstSelectedOption, setFirstSelectedOption] = React.useState('air');
+
+  const handleFirstClick = () => {
+    const nextIndex = (firstCounter + 1) % reagents.length;
+
+    // Сохраняем в состоянии новое значение порядкового номера
+    setFirstCounter(nextIndex);
+
+    // Сразу хотим использовать новое значение firstCounter
+    setFirstSelectedOption(reagents[firstCounter]);
+  };
+
+  return (
+    ...
+    &lt;button&gt; onClick={handleFirstClick} className={`button button-first button-${firstSelectedOption}`} type="button"&gt;
+      {firstCounter}
+    &lt;/button&gt;
+    ...
+  );
+};
+Что мы получим в итоге. Состояние firstSelectedOption «отстаёт» на одно значение. Это происходит потому, что при вызове setFirstSelectedOption номер реактива firstCounter ещё не обновился. firstCounter определён в константе и не изменится. React планирует обновление, а новое значение будет доступно после перерисовки компонента и нового вызова useState.
+
+Если в состоянии есть несколько зависимых значений, ответственность за их синхронизации лежит на разработчике. Нужно помнить про специфику изменения значений состояний и грамотно вычислять зависимые значения.
+    </pre></p>
+    <p>Проверьте обработчик события onClick для первой кнопки. Нажмите на кнопку три раза.
+</p>
+    <p>Почините функцию обработчик события onClick для первой кнопки. Нажмите на кнопку три раза.</p>
+    <p></p>
+  <div id="root"></div>
+  
+<script type="text/babel">
+    // <!--
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App reagents={['air', 'earth', 'water']}/>);
+
+    function App({reagents}) {
+      const [firstCounter, setFirstCounter] = React.useState(0);
+      const [secondCounter, setSecondCounter] = React.useState(0);
+
+      const [firstSelectedOption, setFirstSelectedOption] = React.useState('air');
+      const [secondSelectedOption, setSecondSelectedOption] = React.useState('air');
+
+      // Почините код функции переключателя
+      const handleFirstClick = () => {
+        const nextIndex = (firstCounter + 1) % reagents.length;
+        setFirstCounter(nextIndex);
+        setFirstSelectedOption(reagents[nextIndex]);
+      };
+
+      const handleSecondClick = () => {
+        const nextIndex = (secondCounter + 1) % reagents.length;
+        setSecondCounter(nextIndex);
+        setSecondSelectedOption(reagents[nextIndex]);
+      };
+
+      return (
+        <Game>
+          <button onClick={handleFirstClick} className={`button button-first button-${firstSelectedOption}`} type="button">
+            {firstCounter}
+          </button>
+          <button onClick={handleSecondClick} className={`button button-second button-${secondSelectedOption}`} type="button">
+            {secondCounter}
+          </button>
+        </Game>
+      )
+    }
+
+    function Game({children}) {
+      return (
+        <section className="game">
+          <header className="game-header">
+            <h1 className="game-title">Лаборатория</h1>
+            <p className="game-description">химические опыты</p>
+          </header>
+          <img className="logo" src="img/atom.svg" width="78" height="78" alt="Атом"/>
+          {children}
+          <img className="professor" src="img/professor.svg" width="200" height="200" alt="Профессор"/>
+        </section>
+      )
+    }
+    // -->
+  </script>
+
+
+</body>
+</html>

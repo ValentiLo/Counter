@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel для трансформации JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <link href="css/style.css" rel="stylesheet">
+  <title>Лаборатория</title>
+</head>
+<body class="page">
+    <p><pre>
+      Выводим химическую формулу. Часть 1
+Пришла пора выводить химическую формулу для смешивания реактивов. В этом нам помогут записи профессора. Во время своих многолетних экспериментов он вёл дневник, где фиксировал результаты своих опытов. Посмотрим самые интересные записи.
+
+1 марта, эксперимент номер 102003
+В результате смешивания Земли и Воздуха на выходе получаем Землю...
+15 марта, эксперимент номер 112013
+В результате смешивания Воды и Земли на выходе получаем Воду...
+3 апреля, эксперимент номер 112099
+В результате смешивания Воздуха и Воды на выходе получаем Воздух...
+...
+В списке реактивов Воздух, Земля и Вода идут друг за другом. Получается, если мы правильно расположим наши реактивы по номерам, мы получим, что каждый следующий реактив в списке будет «больше» предыдущего, а последний в списке по значению «меньше» первого. И в результате химической реакции мы получим реактив с большим весом.
+
+Похоже на правила игры «Камень, ножницы, бумага».
+
+Формула будет основываться на результатах сравнения. Осталась самая малость — оформить её в виде строк кода.
+
+Сформулируем задачу — для каждой пары реактивов из нашего списка нужно определить результат сравнения.
+
+Приступим к решению. Задачу можно разделить на две части. Первая, описать правила сравнения в общем случае, когда элементы расположены по порядку. Вторая, добавить крайние случаи, сравнить первый и последний элементы списка.
+
+Начнём с определения правила сравнения в общем случае. Правило должно учитывать вариант, когда значения элементов равны. На основе этого правила мы сможем определить результат сравнения для всех элементов списка, кроме первого и последнего. Мы будем сравнивать два соседних элемента списка по их индексам (номерам по порядку).
+
+Ваша задача на этом шаге — написать правила сравнения двух реактивов для общего случая, когда элементы расположены по порядку.
+
+Подсказка. Если индекс второго реактива больше первого, в результате сравнения получим строку great. Если индекс второго реактива меньше первого, то — less. В случае если индексы обоих реактивов равны, equals.
+    </pre></p>
+    <p>Добавьте в функцию compare правило сравнения, которое вернёт значение less.
+</p>
+    <p>Добавьте в функцию compare правило сравнения, которое вернёт значение great.</p>
+    <p><img class="im" src="6.png" alt=""></p>
+  <div id="root"></div>
+  
+ <script type="text/babel">
+    // <!--
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App reagents={['air', 'earth', 'water']}/>);
+
+    function App({reagents}) {
+      const [firstCounter, setFirstCounter] = React.useState(0);
+      const [secondCounter, setSecondCounter] = React.useState(0);
+
+      const handleFirstClick = () => {
+        const nextIndex = (firstCounter + 1) % reagents.length;
+        setFirstCounter(nextIndex);
+      };
+
+      const handleSecondClick = () => {
+        const nextIndex = (secondCounter + 1) % reagents.length;
+        setSecondCounter(nextIndex);
+      };
+
+      const getReagent = (index) => reagents[index];
+
+      const compare = ({leftChoice, rightChoice}) => {
+        // Напишите общее правило сравнения
+        if (rightChoice < leftChoice) {
+          return 'less';
+        }
+        if (rightChoice > leftChoice) {
+          return 'great';
+        }
+        return 'equals';
+      };
+
+      // Результат сравнения
+      const result = compare({
+        leftChoice: firstCounter,
+        rightChoice: secondCounter,
+      });
+
+      return (
+        <Game>
+          <button onClick={handleFirstClick} className={`button button-first button-${getReagent(firstCounter)}`} type="button"/>
+          <button onClick={handleSecondClick} className={`button button-second button-${getReagent(secondCounter)}`} type="button"/>
+          <button className={`button button-${result} button-result`} type="button"/>
+        </Game>
+      )
+    }
+
+    function Game({children}) {
+      return (
+        <section className="game">
+          <header className="game-header">
+            <h1 className="game-title">Лаборатория</h1>
+            <p className="game-description">химические опыты</p>
+          </header>
+          <img className="logo" src="img/atom.svg" width="78" height="78" alt="Атом"/>
+          {children}
+          <img className="professor" src="img/professor.svg" width="200" height="200" alt="Профессор"/>
+        </section>
+      )
+    }
+    // -->
+  </script>
+
+
+</body>
+</html>

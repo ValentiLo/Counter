@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel для трансформации JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <link href="css/style.css" rel="stylesheet">
+  <title>Лаборатория</title>
+</head>
+<body class="page">
+    <p><pre>
+        Продолжаем выбирать реактивы для опыта
+Запасы реактивов рано или поздно заканчиваются. И при очередном нажатии на кнопку-переключатель, как вы могли заменить, отображается только порядковый номер реактива без картинки.
+
+Давайте посмотрим, как мы можем преобразовать состояние кнопки-переключателя в нашем React-компоненте, чтобы получить реактив даже из ограниченного списка. Первое, что приходит на ум, организовать переключение значений по кругу, чтобы клик по кнопке с последним значением в списке выбирал снова первое значение в списке реактивов.
+
+Добавим новое состояние firstSelectedOption, которое будет хранить название выбранного реактива. Индекс элемента будем сбрасывать каждый раз, как только он станет равным длине списка с реактивами. Наш код для первой кнопки переключателя будет выглядеть примерно, так:
+
+function App({reagents}) {
+  const [firstCounter, setFirstCounter] = React.useState(0);
+  const [firstSelectedOption, setFirstSelectedOption] = React.useState('air');
+
+  const handleFirstClick = () => {
+    const nextIndex = (firstCounter + 1) === reagents.length ? 0 : firstCounter + 1;
+    setFirstCounter(nextIndex);setFirstSelectedOption(reagents[nextIndex]);
+  };
+
+  return (
+    ...
+    &lt;button onClick={handleFirstClick} className={`button button-first button-${firstSelectedOption}`} type="button"&gt;
+      {firstCounter}
+    &lt;/button&gt;
+    ...
+  );
+};
+В примере мы вычисляем следующее состояние счётчика с учётом длины массива. Можно также воспользоваться приёмом с получением остатка от деления значения счётчика на длину списка значений. В программировании и в Javascript в частности есть оператор деления по модулю %, который возвращает остаток от целочисленного деления. Его часто используют для ограничения индекса границами массива или структуры данных с ограниченной длиной.
+
+const nextIndex = (currentIndex + 1) % options.length;
+Этот код определяет следующий индекс в массиве options. currentIndex является текущим индексом, а options.length — длиной массива options. Оператор % используется для получения остатка от деления currentIndex + 1 на options.length. Остаток целочисленного деления по определению всегда меньше длины массива. А если значение следующего индекса кратно длине массива, то остаток от деления будет равен 0. Этот приём позволяет записать выбор значений по кругу более лаконично, чтобы клик по кнопке с последним значением в списке выбирал первое.
+
+Ваша задача на этом шаге — добиться того, чтобы на обеих кнопках-переключателях всегда отображалось изображение реактива, даже если по кнопке нажали больше раз, чем элементов в списке реактивов.
+    </pre></p>
+    <p>Задача</p>
+    <p>Доработайте функции обработчики событий onClick для кнопок-переключателей так, чтобы значения порядкового номера реактива были меньше длины списка реактивов. Убедитесь, что функции работают правильно, кликните пять раз на первую кнопку.
+</p>
+    <p>... и семь раз на вторую.</p>
+    <p><b>ОШибка в скрипте есть</b></p>
+  <div id="root"></div>
+  
+ <script type="text/babel">
+    // <!--
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App reagents={['air', 'earth', 'water']}/>);
+
+    function App({reagents}) {
+      const [firstCounter, setFirstCounter] = React.useState(0);
+      const [secondCounter, setSecondCounter] = React.useState(0);
+
+      const [firstSelectedOption, setFirstSelectedOption] = React.useState('air');
+      const [secondSelectedOption, setSecondSelectedOption] = React.useState('air');
+
+      // Доработайте код так, чтобы значение порядкового номера выбираемого переключателем (firstCounter) не выходило за пределы длины списка реактивов
+      const handleFirstClick = () => {
+        const nextIndex = (firstCounter + 1) === reagents.length ? 0 : firstCounter + 1;
+        setFirstCounter(nextIndex);
+        setFirstSelectedOption(reagents[nextIndex])
+      };
+
+      // Доработайте код так, чтобы значение порядкового номера выбираемого переключателем (secondCounter) не выходило за пределы длины списка реактивов
+      const handleSecondClick = () => {
+        setSecondCounter((count) => count + 1);
+        setSecondSelectedOption(reagents[(secondCounter + 1) % reagents.length])
+      };
+
+      return (
+        <Game>
+          <button onClick={handleFirstClick} className={`button button-first button-${firstSelectedOption}`} type="button">
+            {firstCounter}
+          </button>
+          <button onClick={handleSecondClick} className={`button button-second button-${secondSelectedOption}`} type="button">
+            {secondCounter}
+          </button>
+        </Game>
+      )
+    }
+
+    function Game({children}) {
+      return (
+        <section className="game">
+          <header className="game-header">
+            <h1 className="game-title">Лаборатория</h1>
+            <p className="game-description">химические опыты</p>
+          </header>
+          <img className="logo" src="img/atom.svg" width="78" height="78" alt="Атом"/>
+          {children}
+          <img className="professor" src="img/professor.svg" width="200" height="200" alt="Профессор"/>
+        </section>
+      )
+    }
+    // -->
+  </script>
+
+
+</body>
+</html>

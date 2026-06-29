@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel для трансформации JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <link href="css/style.css" rel="stylesheet">
+  <title>Лаборатория</title>
+</head>
+<body class="page">
+    <p><pre>
+      Добавляем кнопку для запуска
+Изменим условия запуска таймера. Вместо того, чтобы дожидаться нажатия на кнопку, результат будет виден сразу. Но изменить реактивы, участвующие в химической реакции, мы сможем только в ограниченный промежуток времени. Для этого добавим кнопку «Старт». При нажатии на эту кнопку дадим пять секунд на смену реактивов.
+
+&lt;button onClick={handleStart} className="button button-start" type="button"&gt;Старт&lt;/button&gt;
+Чтобы знать сколько по времени ещё можно выбирать реактивы, добавим прогресс-бар. Он будет показывать оставшееся время работы таймера. Контролируется прогресс-бар с помощью стилей, а точнее классом active. При старте таймера в прогресс-бар добавляем этот класс.
+
+function Progress({active}) {
+  return (
+   &lt;div className="progress"&gt;
+      &lt;div className={`progress-bar ${active ? 'active' : ''}`}/&gt;
+    &lt;/div&gt;
+  )
+}
+Для управления элементами интерфейса мы продолжаем использовать состояние приложения showResult.
+
+const [showResult, setShowResult] = React.useState(true);
+
+&lt;Progress active={!showResult} />
+
+&lt;button onClick={handleFirstClick} disabled={showResult} className={`button button-first button-${getReagent(firstCounter)}`} type="button"/>
+
+&lt;button onClick={handleSecondClick} disabled={showResult} className={`button button-second button-${getReagent(secondCounter)}`} type="button"/>
+
+&lt;button
+  className={`button button-result button-${showResult && result}`}
+  disabled={showResult}
+  type="button"
+>
+  {showResult ? '' : '?'}
+</button>
+Заготовку функции обработчика клика кнопки «Старт» мы уже добавили. Ваша задача — дописать код функции-обработчика, чтобы при клике на неё пользователь мог выбрать реактивы, а после пяти секунд блокировались кнопки-переключатели и отображался результат.
+    </pre></p>
+    <p></p>
+    <p>Измените логику отображения результата, смену состояния showResult перенесите в обработчик клика для кнопки Старт. Увеличьте время таймера до пяти секунд.</p>
+   <p><img class="im" src="10.png" alt=""></p>
+  <div id="root"></div>
+  
+<script type="text/babel">
+    // <!--
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App reagents={['air', 'earth', 'water']}/>);
+
+    function App({reagents}) {
+      const [firstCounter, setFirstCounter] = React.useState(0);
+      const [secondCounter, setSecondCounter] = React.useState(0);
+      const [showResult, setShowResult] = React.useState(true);
+
+      const handleStart = () => {
+        setShowResult(false);
+        // Переключите состояние через пять секунд
+        setTimeout(() => setShowResult(true), 5000);
+      };
+
+      const handleFirstClick = () => {
+        const nextIndex = (firstCounter + 1) % reagents.length;
+        setFirstCounter(nextIndex);
+      };
+
+      const handleSecondClick = () => {
+        const nextIndex = (secondCounter + 1) % reagents.length;
+        setSecondCounter(nextIndex);
+      };
+
+      const getReagent = (index) => reagents[index];
+
+      const compare = ({leftChoice, rightChoice, choices}) => {
+        if (leftChoice === choices.length - 1 && rightChoice === 0) {
+          return choices[leftChoice];
+        }
+        if (rightChoice === choices.length - 1 && leftChoice === 0) {
+          return choices[rightChoice];
+        }
+
+        if (leftChoice === rightChoice) {
+          return choices[rightChoice];
+        }
+        if (rightChoice > leftChoice) {
+          return choices[leftChoice];
+        } else {
+          return choices[rightChoice];
+        }
+      };
+
+      const result = compare({
+        leftChoice: firstCounter,
+        rightChoice: secondCounter,
+        choices: reagents,
+      });
+
+      return (
+        <Game>
+          <Progress active={!showResult} />
+          <button disabled={!showResult} onClick={handleStart} className="button button-start" type="button">Старт</button>
+          <button onClick={handleFirstClick} disabled={showResult} className={`button button-first button-${getReagent(firstCounter)}`} type="button"/>
+          <button onClick={handleSecondClick} disabled={showResult} className={`button button-second button-${getReagent(secondCounter)}`} type="button"/>
+          <button
+            className={`button button-result button-${showResult && result}`}
+            disabled={showResult}
+            type="button"
+          >
+            {showResult ? '' : '?'}
+          </button>
+        </Game>
+      )
+    }
+
+    function Progress({active}) {
+      return (
+        <div className="progress">
+          <div className={`progress-bar ${active ? 'active' : ''}`}/>
+        </div>
+      )
+    }
+
+    function Game({children}) {
+      return (
+        <section className="game">
+          <header className="game-header">
+            <h1 className="game-title">Лаборатория</h1>
+            <p className="game-description">химические опыты</p>
+          </header>
+          <img className="logo" src="img/atom.svg" width="78" height="78" alt="Атом"/>
+          {children}
+          <img className="professor" src="img/professor.svg" width="200" height="200" alt="Профессор"/>
+        </section>
+      )
+    }
+    // -->
+  </script>
+
+
+</body>
+</html>
